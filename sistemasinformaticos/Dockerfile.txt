@@ -1,0 +1,34 @@
+# Entorno de practicas de Git - 1o DAW
+FROM debian:stable-slim
+
+# Herramientas: git, nano, less, certificados (HTTPS) y cliente SSH
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git nano less ca-certificates openssh-client \
+ && rm -rf /var/lib/apt/lists/*
+
+# Identidad de Git (se puede cambiar con --build-arg al construir)
+ARG GIT_NAME="Alumno 1DAW"
+ARG GIT_EMAIL="alumno@example.com"
+
+# Configuracion de Git para todos los alumnos
+RUN git config --system init.defaultBranch main \
+ && git config --system core.editor nano \
+ && git config --system safe.directory '*' \
+ && git config --system user.name "$GIT_NAME" \
+ && git config --system user.email "$GIT_EMAIL"
+
+# Todo el trabajo (repositorios y configuracion) vive en /practica
+ENV HOME=/practica
+ENV LANG=C.UTF-8
+WORKDIR /practica
+
+# Prompt con la rama de Git y alias sencillos (se usa bash para escribir el archivo)
+SHELL ["/bin/bash", "-c"]
+RUN echo '. /usr/lib/git-core/git-sh-prompt' > /etc/practica.bashrc \
+ && echo 'PS1="\w\[\e[1;36m\]\$(__git_ps1 \" (%s)\")\[\e[0m\] \\$ "' >> /etc/practica.bashrc \
+ && echo "alias ls='ls --color=auto'" >> /etc/practica.bashrc \
+ && echo "alias ll='ls -la --color=auto'" >> /etc/practica.bashrc \
+ && echo "echo 'Entorno de Git listo'" >> /etc/practica.bashrc
+SHELL ["/bin/sh", "-c"]
+
+CMD ["bash", "--rcfile", "/etc/practica.bashrc"]
