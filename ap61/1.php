@@ -1,7 +1,7 @@
 <?php
 
 class Triangulo {
-    public $a, $b, $c;
+    private $a, $b, $c;
 
     public function __construct($a, $b, $c) {
         $this->a = $a;
